@@ -25,15 +25,29 @@ tags:
 
 每轮固定包长、流数和发送速率。测试开始前取一次计数，停止发包并等待在途包收完后再取一次，用两次之差比较。只测单向流时，也要确认接口没有混入其他流量。
 
-下面是一组**示例数字**，用来说明怎么读差值：
+<figure class="technical-figure">
+  <figcaption>单向转发的四个计数点 · 示例数据</figcaption>
+  <ol class="packet-steps" aria-label="按包转发顺序排列的四个计数点">
+    <li><span>测试仪发送</span><strong>100,000,000</strong></li>
+    <li><span>VPP 入接口 RX</span><strong>96,000,000</strong></li>
+    <li><span>VPP 出接口 TX</span><strong>95,999,950</strong></li>
+    <li><span>测试仪接收</span><strong>95,999,950</strong></li>
+  </ol>
+  <p class="figure-note"><strong>先查入口：</strong>前两个计数点相差 400 万包，VPP 入接口与出接口之间只差 50 包。</p>
+</figure>
 
-| 测试仪 TX | VPP 入接口 RX | VPP 出接口 TX | 测试仪 RX |
-|---:|---:|---:|---:|
-| 100,000,000 | 96,000,000 | 95,999,950 | 95,999,950 |
-
-最大的差值出现在测试仪发送端和 VPP 入接口之间。下一步先看 RX 硬件和驱动计数器。如果入接口 RX 与出接口 TX 之间的差值才是主要部分，就先看 VPP 的错误计数和转发路径。
+这个例子先看 RX 硬件和驱动计数器。如果入接口 RX 与出接口 TX 之间的差值才是主要部分，就先看 VPP 的错误计数和转发路径。
 
 ## 2. RX 少包，先分清队列接收压力和 mbuf 分配压力
+
+<figure class="technical-figure">
+  <figcaption>入口少包以后，下一步查什么？</figcaption>
+  <dl class="diagnostic-branches">
+    <div><dt><code>imissed</code> 增长</dt><dd>看 RX 队列的实际收包分布、worker 轮询和描述符配置。</dd></div>
+    <div><dt><code>rx_nombuf</code> 增长</dt><dd>看 buffer pool 余量、NUMA 归属和 buffer 回收。</dd></div>
+  </dl>
+  <p class="figure-note">两者都采集同一时间窗口的增量，并核对 PMD 是否支持这些计数。</p>
+</figure>
 
 DPDK 有两个容易混在一起看的字段：
 
