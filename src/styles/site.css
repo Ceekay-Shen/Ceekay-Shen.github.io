@@ -287,3 +287,19 @@ time { color: var(--muted); font: .82rem/1.6 ui-monospace, monospace; }
 @media (max-width: 30rem) {
   .diagnostic-branches { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Decorative homepage artwork with a solid fallback for the text. */
+.hero {
+  background:
+    linear-gradient(90deg, #102b3c 0%, rgba(16, 43, 60, .96) 35%, rgba(10, 28, 42, .35) 100%),
+    #102b3c url('/images/circuit-board-hero.png') right 48% / cover no-repeat;
+}
+.feature { background: rgba(19, 49, 65, .88); }
+@media (max-width: 38rem) {
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(16, 43, 60, .9) 0%, rgba(16, 43, 60, .68) 100%),
+      #102b3c url('/images/circuit-board-hero.png') 72% center / cover no-repeat;
+  }
+  .feature { background: rgba(19, 49, 65, .94); }
+}
