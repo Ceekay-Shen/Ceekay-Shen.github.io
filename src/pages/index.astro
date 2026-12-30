@@ -6,8 +6,8 @@ const feature = posts.find((post) => post.path.endsWith('/vpp-udp-rx-counters'))
 const getTopic = ({ title, tags }: (typeof posts)[number]) => {
   const text = [title, ...tags].join(' ');
   if (/\b(VPP|DPDK|RSS)\b|网络性能/.test(text)) return '网络性能';
-  if (/Linux|smb|服务器/i.test(text)) return 'Linux';
   if (/算法|Corasick/i.test(text)) return '算法';
+  if (/Linux|smb|服务器/i.test(text)) return 'Linux';
   if (/markdown|markedown|写作/i.test(text)) return '写作';
   return '随笔';
 };
