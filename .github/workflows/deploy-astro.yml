@@ -1,7 +1,7 @@
 name: Deploy Astro blog
 on:
   push:
-    branches: [blog-refresh]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
