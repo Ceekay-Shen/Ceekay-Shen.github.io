@@ -10,7 +10,7 @@ const { post } = Astro.props;
 const { Content } = post;
 ---
 <Site title={post.title} description={post.description || undefined}>
-  <article class="reading frame">
+  <article class="reading reading-with-toc frame">
     <a class="back" href="/#articles">← 全部文章</a>
     <header class="article-header">
       <time datetime={post.published}>{post.published}</time>
@@ -18,10 +18,33 @@ const { Content } = post;
       {post.description && <p>{post.description}</p>}
       {!!post.tags.length && <ul class="tags">{post.tags.map((tag) => <li>{tag}</li>)}</ul>}
     </header>
-    <div class="prose"><Content /></div>
+    <div class="article-body">
+      <details class="article-toc" hidden>
+        <summary>文章目录</summary>
+        <nav aria-label="文章目录"><ol></ol></nav>
+      </details>
+      <div class="prose"><Content /></div>
+    </div>
   </article>
 </Site>
 <script>
+  const toc = document.querySelector<HTMLDetailsElement>('.article-toc');
+  const list = toc?.querySelector('ol');
+  const headings = document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]');
+  if (toc && list && headings.length >= 3) {
+    for (const heading of headings) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      item.classList.toggle('toc-subheading', heading.tagName === 'H3');
+      link.href = '#' + encodeURIComponent(heading.id);
+      link.textContent = heading.textContent;
+      item.append(link);
+      list.append(item);
+    }
+    toc.open = matchMedia('(min-width: 64rem)').matches;
+    toc.hidden = false;
+  }
+
   for (const table of document.querySelectorAll('.prose table')) {
     const scroll = document.createElement('div');
     scroll.className = 'table-scroll';
