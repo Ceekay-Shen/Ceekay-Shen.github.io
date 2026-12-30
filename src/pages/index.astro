@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro';
+import { posts } from '../posts';
+---
+<Site>
+  <div class="frame">
+    <section class="intro">
+      <h1>高性能网络与<br />系统工程笔记</h1>
+      <p>记录 VPP、DPDK、Linux 和性能排查中的实验与发现。</p>
+    </section>
+    <section id="articles" class="archive" aria-labelledby="archive-heading">
+      <h2 id="archive-heading">文章</h2>
+      <ul>
+        {posts.map((post) => (
+          <li class="entry">
+            <time datetime={post.published}>{post.published}</time>
+            <div>
+              <h3><a href={`/${post.path}/`}>{post.title}</a></h3>
+              {post.description && <p>{post.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Site>
