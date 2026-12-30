@@ -1,26 +1,86 @@
 ---
 import Site from '../layouts/Site.astro';
 import { posts } from '../posts';
+
+const feature = posts.find((post) => post.path.endsWith('/vpp-udp-rx-counters'));
+const getTopic = ({ title, tags }: (typeof posts)[number]) => {
+  const text = [title, ...tags].join(' ');
+  if (/\b(VPP|DPDK|RSS)\b|网络性能/.test(text)) return '网络性能';
+  if (/Linux|smb|服务器/i.test(text)) return 'Linux';
+  if (/算法|Corasick/i.test(text)) return '算法';
+  if (/markdown|markedown|写作/i.test(text)) return '写作';
+  return '随笔';
+};
+const topics = [...new Set(posts.map(getTopic))];
+const summaries: Record<string, string> = {
+  'vpp-udp-rx-counters': '用四处包计数定位丢包，再检查 RX 队列、RSS 和 VPP 节点开销。',
+  'Aho-Corasickautomation': '介绍 Aho–Corasick 多模式匹配算法的基本原理。',
+  'markdown': '整理 Markdown 写作中常见的语法。',
+  'smb-setup': '记录在 Linux 上安装和配置 SMB 服务器的过程。',
+  'hello-2018': '博客开篇，记录搭建站点的初衷。',
+};
 ---
 <Site>
-  <div class="frame">
-    <section class="intro">
-      <h1>高性能网络与<br />系统工程笔记</h1>
-      <p>记录 VPP、DPDK、Linux 和性能排查中的实验与发现。</p>
-    </section>
-    <section id="articles" class="archive" aria-labelledby="archive-heading">
-      <h2 id="archive-heading">文章</h2>
-      <ul>
-        {posts.map((post) => (
-          <li class="entry">
-            <time datetime={post.published}>{post.published}</time>
-            <div>
-              <h3><a href={`/${post.path}/`}>{post.title}</a></h3>
-              {post.description && <p>{post.description}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  </div>
+  <section class="hero">
+    <div class="frame hero-inner">
+      <h1>网络数据平面与性能调优</h1>
+      <p>记录 VPP、DPDK、Linux 和系统性能排查中的实验与发现。</p>
+      {feature && (
+        <div class="feature">
+          <div>
+            <p class="feature-label">主打文章 · 网络性能</p>
+            <h2><a href={`/${feature.path}/`}>{feature.title}</a></h2>
+            <p>{summaries['vpp-udp-rx-counters']}</p>
+            <a class="feature-link" href={`/${feature.path}/`}>阅读文章 <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure class="packet-path">
+            <figcaption>单向转发的四个计数点</figcaption>
+            <ol>
+              <li><span>测试仪</span><strong>TX</strong></li>
+              <li><span>VPP 入接口</span><strong>RX</strong></li>
+              <li><span>VPP 出接口</span><strong>TX</strong></li>
+              <li><span>测试仪</span><strong>RX</strong></li>
+            </ol>
+          </figure>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section id="articles" class="frame archive archive-home" aria-labelledby="archive-heading">
+    <h2 id="archive-heading">文章</h2>
+    <div class="topic-filters" aria-label="按主题筛选文章" role="group" hidden>
+      {['全部', ...topics].map((topic) => <button type="button" data-filter={topic} aria-pressed={topic === '全部'}>{topic}</button>)}
+    </div>
+    <p class="visually-hidden" id="filter-status" role="status"></p>
+    <ul>
+      {posts.map((post) => (
+        <li class="entry" data-topic={getTopic(post)}>
+          <time datetime={post.published}>{post.published}</time>
+          <div>
+            <h3><a href={`/${post.path}/`}>{post.title}</a></h3>
+            <p>{summaries[post.path.split('/').at(-1) ?? ''] ?? post.description}</p>
+          </div>
+          <span class="entry-topic">{getTopic(post)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Site>
+<script>
+  const filters = document.querySelector<HTMLElement>('.topic-filters');
+  if (filters) {
+    const buttons = [...filters.querySelectorAll('button')];
+    const entries = [...document.querySelectorAll<HTMLElement>('.entry[data-topic]')];
+    const status = document.querySelector('#filter-status');
+    filters.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const topic = button.dataset.filter;
+        for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+        for (const entry of entries) entry.hidden = topic !== '全部' && entry.dataset.topic !== topic;
+        if (status) status.textContent = `显示 ${entries.filter((entry) => !entry.hidden).length} 篇文章`;
+      });
+    }
+  }
+</script>
