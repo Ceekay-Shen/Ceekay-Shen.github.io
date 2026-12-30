@@ -160,3 +160,37 @@ time { color: var(--muted); font: .82rem/1.6 ui-monospace, monospace; }
   .feature { grid-template-columns: minmax(0, 1fr); }
   .archive-home .entry { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 }
+
+/* Diagrams embedded in technical articles */
+.prose .technical-figure {
+  margin: 1.75rem 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #edf5f4;
+  border: 1px solid #bdd4d0;
+  border-radius: .8rem;
+  line-height: 1.45;
+}
+.technical-figure figcaption { margin-bottom: .85rem; font-weight: 750; color: #163744; }
+.technical-figure .figure-note { margin: .85rem 0 0; color: #3d5758; font-size: .9rem; }
+.packet-steps, .diagnostic-branches { display: grid; gap: .65rem; }
+.packet-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; }
+.packet-steps li, .diagnostic-branches > div {
+  min-width: 0;
+  padding: .7rem .8rem;
+  background: #fff;
+  border: 1px solid #cadad6;
+  border-radius: .5rem;
+}
+.packet-steps li:first-child { border-color: #27765c; }
+.packet-steps li > span, .packet-steps li > strong { display: block; }
+.packet-steps li > span { color: #3d5758; font-size: .85rem; }
+.packet-steps strong { margin-top: .3rem; font: 650 clamp(.78rem, 1.8vw, 1rem)/1.35 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.diagnostic-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.diagnostic-branches dt { font-weight: 700; }
+.diagnostic-branches dd { margin: .35rem 0 0; font-size: .93rem; }
+@media (max-width: 44rem) {
+  .packet-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+  .diagnostic-branches { grid-template-columns: minmax(0, 1fr); }
+}
