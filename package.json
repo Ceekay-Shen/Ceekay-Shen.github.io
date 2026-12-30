@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "prebuild": "node scripts/copy-legacy-images.mjs",
+    "predev": "node scripts/copy-legacy-images.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"
