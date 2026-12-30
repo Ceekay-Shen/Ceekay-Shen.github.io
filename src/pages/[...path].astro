@@ -11,9 +11,11 @@ const { Content } = post;
 ---
 <Site title={post.title} description={post.description || undefined}>
   <article class="reading reading-with-toc frame">
-    <a class="back" href="/#articles">← 全部文章</a>
     <header class="article-header">
-      <time datetime={post.published}>{post.published}</time>
+      <div class="article-meta">
+        <a class="back" href="/#articles">← 全部文章</a>
+        <time datetime={post.published}>{post.published}</time>
+      </div>
       <h1>{post.title}</h1>
       {post.description && <p>{post.description}</p>}
       {!!post.tags.length && <ul class="tags">{post.tags.map((tag) => <li>{tag}</li>)}</ul>}
