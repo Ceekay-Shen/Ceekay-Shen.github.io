@@ -43,18 +43,11 @@ tags:
 <figure class="technical-figure">
   <figcaption>入口少包以后，下一步查什么？</figcaption>
   <dl class="diagnostic-branches">
-    <div><dt><code>imissed</code> 增长</dt><dd>看 RX 队列的实际收包分布、worker 轮询和描述符配置。</dd></div>
-    <div><dt><code>rx_nombuf</code> 增长</dt><dd>看 buffer pool 余量、NUMA 归属和 buffer 回收。</dd></div>
+    <div><dt><code>imissed</code> 增长</dt><dd>硬件因接收侧没有可用缓冲而丢包。看 RX 队列的实际收包分布、worker 轮询和描述符配置。</dd></div>
+    <div><dt><code>rx_nombuf</code> 增长</dt><dd>RX 路径分配 mbuf 失败。看 buffer pool 余量、NUMA 归属和 buffer 回收。</dd></div>
   </dl>
   <p class="figure-note">两者都采集同一时间窗口的增量，并核对 PMD 是否支持这些计数。</p>
 </figure>
-
-DPDK 有两个容易混在一起看的字段：
-
-| 指标 | 含义 | 增长时优先检查 |
-|---|---|---|
-| `imissed` | 硬件因接收侧没有可用缓冲而丢失的包 | RX 队列负载、worker 是否及时轮询、队列描述符配置 |
-| `rx_nombuf` | RX 路径中 mbuf 分配失败的次数 | buffer pool 可用量、所属 NUMA 节点、buffer 是否及时回收 |
 
 看同一轮测试里的增量，并核对使用的 PMD 如何映射硬件统计。有些驱动或工具会显示 `rx_missed_errors` 一类的扩展计数。DPDK 也明确说明，有些 NIC 所不支持的统计字段会返回零，所以单个零值不足以排除该类问题。[DPDK rte_eth_stats 文档](https://doc.dpdk.org/api/structrte__eth__stats.html)
 
