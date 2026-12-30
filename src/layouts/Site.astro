@@ -1,0 +1,31 @@
+---
+import '../styles/site.css';
+const { title, description = '关于高性能网络、Linux 与系统调优的技术笔记。' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <title>{title ? title + ' | Shen Blog' : 'Shen Blog'}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="frame nav">
+        <a class="brand" href="/">Shen<span>.</span></a>
+        <nav aria-label="主导航">
+          <a href="/#articles">文章</a>
+          <a href="/about/">关于</a>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="frame footer">
+      <span>Shen Blog</span>
+      <a href="https://github.com/Ceekay-Shen">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

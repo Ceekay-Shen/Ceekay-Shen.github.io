@@ -1,0 +1,34 @@
+---
+import Site from '../layouts/Site.astro';
+import { posts } from '../posts';
+
+export function getStaticPaths() {
+  return posts.map((post) => ({ params: { path: post.path }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = post;
+---
+<Site title={post.title} description={post.description || undefined}>
+  <article class="reading frame">
+    <a class="back" href="/#articles">← 全部文章</a>
+    <header class="article-header">
+      <time datetime={post.published}>{post.published}</time>
+      <h1>{post.title}</h1>
+      {post.description && <p>{post.description}</p>}
+      {!!post.tags.length && <ul class="tags">{post.tags.map((tag) => <li>{tag}</li>)}</ul>}
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Site>
+<script>
+  for (const table of document.querySelectorAll('.prose table')) {
+    const scroll = document.createElement('div');
+    scroll.className = 'table-scroll';
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', '文章表格');
+    table.before(scroll);
+    scroll.append(table);
+  }
+</script>
